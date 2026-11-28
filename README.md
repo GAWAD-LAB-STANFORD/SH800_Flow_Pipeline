@@ -4,15 +4,17 @@ Gawad Lab tools for **Sony SH800** flow cytometry data: an R/Bioconductor QC-and
 
 > **Status (2026-10-08):** validated on one public single-color SH800 dataset (BD Cytotrol PBMC, CD4-PE, three instrument settings; see [Example](#example)). Multicolor compensation and index-sort export have not yet been exercised on lab data. Check the first runs on new data figure by figure.
 
-**User guide (PDF):** [docs/SH800_Flow_Skills_Guide.pdf](docs/SH800_Flow_Skills_Guide.pdf)
+**User guide (PDF):** [docs/SH800_Flow_Skills_Guide.pdf](docs/SH800_Flow_Skills_Guide.pdf). The guide describes the layout of the lab's shared folder. Paths under its `sample_data/` folder are under `example/` in this repo. The FCS test data, `HANDOFF.md`, `archive/`, guide source and skill `.zip` files it lists are not in this repo. [`example/download_example_data.sh`](example/download_example_data.sh) fetches the FCS files into `example/SH800_uOttawa_figshare_30584678/`.
+
+The guide differs from `sh800_flow.R` in at least two places. Section 9 says multicolor compensation from single-stain controls is untested, but the script does not compute a spillover matrix from single-stain controls. Section 5 says `07_stain_index.png` is made when controls exist, but the script also makes it without controls.
 
 ## Layout
 
 ```
-skills/sh800-flow-analysis/   SKILL.md + scripts/sh800_flow.R   QC, gating, figures, tables
-skills/sh800-flow-report/     SKILL.md + scripts/               Results Report (.docx) from the pipeline outputs
+skills/sh800-flow-analysis/   SKILL.md + scripts/sh800_flow.R     QC, gating, figures, tables
+skills/sh800-flow-report/     SKILL.md + scripts/ + references/   Results Report (.docx) from the pipeline outputs
 docs/                         user guide (PDF)
-example/                      download script, example outputs (plots/), example report (report/)
+example/                      download script, and SH800_uOttawa_figshare_30584678/ with example outputs (plots/) and example report (report/)
 ```
 
 ## What the pipeline does
@@ -25,7 +27,7 @@ example/                      download script, example outputs (plots/), example
 6. Gates debris with openCyto `mindensity` on FSC-A.
 7. Gates singlets with a **size-aware FSC-A/FSC-H ratio band**. On real SH800 PBMC, openCyto `singletGate` kept 95-96% of cells and 11-16% of what it kept had A/H > 1.5 (doublets). The band follows the singlet ratio's slow rise with cell size and takes its width from the side of the singlet peak that doublets never reach. It reports a doublet-leak check for every tube.
 8. Optionally gates a marker-positive population at a quantile of the **matched negative control** (unstained or FMO).
-9. Writes seven PNG figures, CSV tables, and `run_info.json` (settings, instrument, dates, compensation status, thresholds, software versions). All figures are made in R (ggplot2, patchwork, ggridges, ragg); Python is used only to assemble the Word report.
+9. Writes up to seven PNG figures, CSV tables, and `run_info.json` (settings, instrument, dates, compensation status, thresholds, software versions). Figure 03 needs an FSC-H channel, figure 04 needs stained channels or a positive gate, and figure 07 needs a positive gate and at least one sample that is not a control. All figures are made in R (ggplot2, patchwork, ggridges, ragg). Python is used only to assemble the Word report.
 
 ggcyto is not used: ggcyto 1.38 cannot render with ggplot2 4.0.
 
@@ -50,13 +52,13 @@ cp skills/sh800-flow-analysis/scripts/sh800_flow.R /path/to/fcs/plots/
 cd /path/to/fcs/plots && Rscript sh800_flow.R
 ```
 
-Requires R 4.4 or newer. Missing Bioconductor and CRAN packages install on the first run.
+Requires R 4.4 or newer. The example run recorded R 4.5.2, flowCore 2.22.1, flowWorkspace 4.22.1, openCyto 2.22.0, PeacoQC 1.20.0 and ggplot2 4.0.2 in its [`run_info.json`](example/SH800_uOttawa_figshare_30584678/plots/run_info.json). Missing Bioconductor and CRAN packages install on the first run.
 
 ## Example
 
 ```bash
 cd example
-./download_example_data.sh                       # 18 SH800 FCS files, ~14 MB, from figshare
+./download_example_data.sh                       # 18 SH800 FCS files, 13,125,720 bytes (13.1 MB), from figshare
 cd SH800_uOttawa_figshare_30584678/plots && Rscript sh800_flow.R
 ```
 
@@ -77,7 +79,7 @@ The `plots/` folder in this repo already holds the outputs of that run. On the s
 
 ## Known limitations
 
-- Multicolor compensation from single-stain controls is implemented but has not been tested on lab data.
+- Multicolor compensation with a supplied spillover matrix (`spill_csv`) or a non-identity embedded `$SPILLOVER` is implemented but has not been tested on lab data. The script does not compute a spillover matrix from single-stain controls. The example run applied no compensation. Its embedded `$SPILLOVER` is an identity matrix ([`run_info.json`](example/SH800_uOttawa_figshare_30584678/plots/run_info.json)).
 - Index-sort: joining per-cell phenotypes to plate wells (for PTA / ResolveOME) is not built into the script yet.
 - Not included: FlowJo workspace import, bead (MESF) calibration, high-dimensional clustering.
 

@@ -14,7 +14,7 @@ Ask for the following and wait for the answers. Do not start the analysis until 
 **Required**
 - **FCS 3.1 exports** from the SH800 Cell Sorter Software, one per sample or tube. Native experiment files (.info, .t, .tp, .fmt) can't be read; they must be exported as FCS.
 - **Panel map**: channel to marker/fluor (e.g. `FL1-A = CD34 FITC`). Put ONLY stained channels in `panel`.
-- **Compensation status**: were the exports compensated in the SH800 software? If not, request unstained and single-stain controls, or the compensation matrix (`spill_csv`).
+- **Compensation status**: were the exports compensated in the SH800 software? If not, request unstained and single-stain controls, or the compensation matrix (`spill_csv`). The script applies a supplied `spill_csv` or a non-identity embedded `$SPILLOVER`, and it does not compute a matrix from single-stain controls.
 
 **Optional**
 - Negative controls (unstained / FMO) and how they pair with samples (`control_pattern`, `match_by`). These set the positive-gate thresholds.
@@ -26,7 +26,7 @@ Ask for the following and wait for the answers. Do not start the analysis until 
 
 - Check for R (`which Rscript`, `R --version`). If missing, suggest R from CRAN (Apple Silicon build) or `brew install --cask r`. Ask before installing anything system-wide.
 - The script installs what it needs via `BiocManager::install(..., update = FALSE, ask = FALSE)`:
-  Bioconductor `flowCore`, `flowWorkspace`, `openCyto`, `PeacoQC`; CRAN `ggplot2`, `dplyr`, `tidyr`, `ggridges`, `MASS`, `scales`, `patchwork`, `ragg`. `CytoML` only for a FlowJo workspace; `CATALYST`/`FlowSOM`/`uwot` only for high-dimensional clustering.
+  Bioconductor `flowCore`, `flowWorkspace`, `openCyto`, `PeacoQC`; CRAN `ggplot2`, `dplyr`, `tidyr`, `ggridges`, `MASS`, `scales`, `patchwork`, `ragg`, `jsonlite`. `CytoML` only for a FlowJo workspace; `CATALYST`/`FlowSOM`/`uwot` only for high-dimensional clustering.
 - **Do not use ggcyto.** ggcyto 1.38 cannot render any plot with ggplot2 >= 4.0 (error: "comparison (!=) is possible only for atomic and list types"). All figures are plain ggplot2.
 
 ## 3. Validate the files and report before analyzing
@@ -70,11 +70,11 @@ The user wants **PNG only, no PDF**, and **every figure made in R** (ggplot2 and
 Figure set:
 1. `01_gating_strategy.png`: one representative sample (`example_sample`): debris, then singlets, then the positive gate (or the first two stained markers).
 2. `02_qc_debris.png`: every sample, log-log FSC-A vs SSC-A with the debris cut.
-3. `03_qc_singlets.png`: every sample, FSC-A vs FSC-H with the singlet band.
-4. `04_marker_histograms.png`: stained vs matched negative control with the threshold (ridgelines of stained markers when there are no controls).
+3. `03_qc_singlets.png`: every sample, FSC-A vs FSC-H with the singlet band (needs an FSC-H channel).
+4. `04_marker_histograms.png`: stained vs matched negative control with the threshold, when a positive gate and controls exist. Otherwise it shows ridgelines of the positive-gate channel, or of the stained markers when no positive gate is set.
 5. `05_all_detectors.png`: every detector, stained vs control. Stain signal in an unstained detector is spillover.
 6. `06_population_frequencies.png`: dot plot of each gate's % of parent.
-7. `07_stain_index.png`: stain index per stained sample (when a positive gate and controls exist).
+7. `07_stain_index.png`: stain index per stained sample (when a positive gate is set).
 
 ## 6. Tables
 

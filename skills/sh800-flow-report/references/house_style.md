@@ -1,8 +1,8 @@
 # Lab document house style — shared spec
 
 Every lab skill builds its `.docx` by assembling a JSON **doc spec** and running
-`build_docx.py spec.json output.docx`. Because all four skills share the same
-renderer, every document the PI receives looks identical: same cardinal-red
+`build_docx.py spec.json output.docx`. That shared renderer makes every
+document the PI receives look identical: same cardinal-red
 headings, same metadata block at the top, same table and figure styling. Do not
 hand-format Word files — always go through the builder so uniformity is
 guaranteed.

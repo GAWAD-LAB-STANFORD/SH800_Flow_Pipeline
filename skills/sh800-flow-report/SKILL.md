@@ -91,4 +91,4 @@ Give the member the .docx path and a two-line summary of what it says. The membe
 - Never invent numbers, sample counts, dates, reagents or conclusions. Pipeline facts come from `report_facts.json`; everything else comes from the member or reads "not provided".
 - Do not regenerate or restyle the pipeline figures; embed the PNGs it produced. If the report needs a figure the pipeline does not make, make it in R (ggplot2) with the pipeline's theme and save it as PNG in `plots/`; never draw figures in Python. Python here only assembles the Word document.
 - Keep the member's scientific voice and the fixed structure. Report what was found; leave judgment to Chuck.
-- A finished example built from public test data is in the shared folder's `sample_data/SH800_uOttawa_figshare_30584678/report/` (`Example_SH800-pipeline-validation_results_2026-10-08.docx` and its PDF preview).
+- A finished example built from public test data is in `example/SH800_uOttawa_figshare_30584678/report/` in the GitHub repo and in the shared folder's `sample_data/SH800_uOttawa_figshare_30584678/report/` (`Example_SH800-pipeline-validation_results_2026-10-08.docx` and its PDF preview).
