@@ -71,7 +71,7 @@ The `plots/` folder in this repo already holds the outputs of that run. On the s
 | CD4+, % of singlets, unstained controls | 0.5 (by construction) |
 | Stain index (Low, Medium, High) | 71.8, 95.7, 99.6 |
 
-[`example/report/`](example/report/) holds the Results Report built from these outputs.
+[`example/SH800_uOttawa_figshare_30584678/report/`](example/SH800_uOttawa_figshare_30584678/report/) holds the Results Report built from these outputs.
 
 **Data credit:** Tang V. *Flow cytometry data from uOttawa Flow Cytometry & Virometry Core Facility Aurora, CytoFLEX S, SH800, and LSR Fortessa.* figshare, 2025. [doi:10.6084/m9.figshare.30584678](https://doi.org/10.6084/m9.figshare.30584678). CC BY 4.0. Only the files acquired on the SH800 (`$CYT` = `LE-SH800SZFCPL`) are used.
 
